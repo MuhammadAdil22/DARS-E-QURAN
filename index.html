@@ -3,128 +3,305 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adil Music Player</title>
+<title>ADIL QURAN | القرآن الكريم</title>
 <style>
+:root{--green:#073d32;--deep:#052b25;--gold:#d9b66d;--cream:#f5f0e4;--muted:#a8b9af}
 *{box-sizing:border-box}
-body{
-margin:0;background:#101014;color:white;
-font-family:Arial,sans-serif;padding:25px;
-}
-.player{
-max-width:420px;margin:30px auto;
-background:#1d1d25;padding:25px;
-border-radius:25px;text-align:center;
-}
-h1{color:#a78bfa}
-.art{
-height:220px;border-radius:20px;
-background:linear-gradient(135deg,#7c3aed,#ec4899);
-display:grid;place-items:center;font-size:75px;
-margin:25px 0;
-}
-button{
-border:0;border-radius:50px;padding:13px 20px;
-margin:6px;background:#8b5cf6;color:white;
-font-size:16px;
-}
-input{width:100%;margin:15px 0}
-#playlist{text-align:left}
-.song{padding:12px;border-bottom:1px solid #444;cursor:pointer}
+body{margin:0;background:#061e1a;color:var(--cream);font-family:Georgia,serif}
+header{padding:28px 18px;text-align:center;background:linear-gradient(140deg,#0b5947,#052b25);border-bottom:1px solid #b9944d}
+header h1{margin:0;color:var(--gold);font-size:30px;letter-spacing:2px}
+header .arabic{font-size:25px;margin-top:8px}
+header p{color:#c4d4ca;font:13px Arial;margin-bottom:0}
+nav{display:flex;gap:8px;overflow-x:auto;padding:13px;background:#092b24;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:1px solid #527366;background:transparent;color:#e8e0ce;padding:10px 14px;border-radius:22px}
+nav button.active,button.primary{background:var(--gold);color:#17251d;border-color:var(--gold)}
+main{max-width:900px;margin:auto;padding:18px}
+.panel{display:none}.panel.active{display:block}
+h2{color:var(--gold);font-size:23px}
+.sub{color:var(--muted);font:14px Arial;line-height:1.6}
+.card{background:#0b3028;border:1px solid #315448;border-radius:15px;padding:16px;margin:12px 0}
+select,input{width:100%;padding:12px;border-radius:9px;border:1px solid #557466;background:#09251f;color:white;margin:7px 0;font-size:15px}
+button{cursor:pointer;font-size:14px}
+.action{border:1px solid #b9944d;background:#123d32;color:#f2dfb2;padding:10px 14px;border-radius:9px;margin:4px}
+.action:active{opacity:.7}
+.ayah{border-bottom:1px solid #315448;padding:18px 4px}
+.arabicText{font-size:27px;line-height:2;text-align:right;direction:rtl;color:#f4dfae}
+.translation{font:15px/1.8 Arial;color:#d5ded7;margin-top:8px}
+.ayahNo{color:var(--gold);font:13px Arial}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.track{background:#29483e;height:6px;border-radius:10px;margin:12px 0}
+audio{width:100%;margin-top:12px}
+.small{font:12px Arial;color:#9fb5a8}
+.empty{text-align:center;padding:35px 12px;color:#b8c7bd}
+footer{text-align:center;padding:25px;color:#8ca398;font:12px Arial}
 </style>
 </head>
 <body>
-<div class="player">
-<h1>ADIL MUSIC</h1>
-<div class="art">♫</div>
-<h2 id="songName">Choose a song</h2>
-<p id="status">Your music player</p>
-<input type="file" id="files" accept="audio/*" multiple>
-<audio id="audio"></audio>
-<input type="range" id="progress" value="0" min="0" max="100">
-<div>
-<button onclick="previous()">⏮</button>
-<button onclick="playPause()" id="play">▶</button>
-<button onclick="next()">⏭</button>
-</div>
-<div>
-<button onclick="toggleShuffle()">Shuffle</button>
-<button onclick="toggleRepeat()">Repeat</button>
-</div>
-<h3>My Music</h3>
-<div id="playlist"></div>
-</div>
+<header>
+  <h1>ADIL QURAN</h1>
+  <div class="arabic">الْقُرْآنُ الْكَرِيمُ</div>
+  <p>Your personal Quran listening and reading experience</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="home">Home</button>
+  <button data-tab="reader">Quran Reader</button>
+  <button data-tab="recitation">Recitation</button>
+  <button data-tab="library">My Translation Library</button>
+  <button data-tab="favourites">Favourites</button>
+</nav>
+
+<main>
+<section id="home" class="panel active">
+  <div class="card">
+    <h2>Assalamu Alaikum</h2>
+    <p class="sub">Welcome to ADIL QURAN. Read the Holy Quran, listen to recitation, and enjoy your personal translation audio collection.</p>
+    <p class="arabicText">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+  </div>
+  <div class="card">
+    <h2>Your Quran Library</h2>
+    <p class="sub">114 Surahs · Arabic · English · Urdu · Recitation</p>
+    <button class="action primary" onclick="showTab('reader')">Open Quran Reader</button>
+  </div>
+  <div class="card">
+    <h2>My Translation Library</h2>
+    <p class="sub">Your own MP3 recordings, stored separately from the Quran text.</p>
+    <button class="action primary" onclick="showTab('library')">Open My Library</button>
+  </div>
+</section>
+
+<section id="reader" class="panel">
+  <h2>Quran Reader</h2>
+  <p class="sub">Choose a Surah to read its Arabic text with English and Urdu translations.</p>
+  <select id="surahSelect"><option>Loading Surahs...</option></select>
+  <button class="action primary" onclick="loadSurah()">Read Surah</button>
+  <div id="readerStatus" class="small"></div>
+  <div id="ayahContainer"></div>
+</section>
+
+<section id="recitation" class="panel">
+  <h2>Quran Recitation</h2>
+  <p class="sub">Listen to the complete Surah recitation by Mishary Alafasy.</p>
+  <select id="reciteSelect"></select>
+  <button class="action primary" onclick="playRecitation()">Play Recitation</button>
+  <div class="card">
+    <div id="reciteTitle">Select a Surah to begin</div>
+    <audio id="reciteAudio" controls preload="none"></audio>
+  </div>
+  <p class="small">Audio is streamed from the AlQuran Cloud audio CDN.</p>
+</section>
+
+<section id="library" class="panel">
+  <h2>My Translation Library</h2>
+  <p class="sub">Your personal MP3 collection. These recordings are independent audio files and are not linked to individual Ayahs.</p>
+  <div class="card">
+    <div class="row">
+      <strong>My MP3 Collection</strong>
+      <span class="small" id="trackCount">0 recordings</span>
+    </div>
+    <div id="trackList" class="empty">Your library is ready. Add your MP3 filenames to the playlist in the code after uploading them to GitHub.</div>
+  </div>
+  <div class="card">
+    <strong id="audioTitle">Select a recording</strong>
+    <audio id="personalAudio" controls preload="none"></audio>
+    <p class="small">If a recording does not play, check that its filename and folder path match the playlist.</p>
+  </div>
+</section>
+
+<section id="favourites" class="panel">
+  <h2>My Favourites</h2>
+  <p class="sub">Your saved Surahs and recordings.</p>
+  <div id="favList" class="card empty">No favourites saved yet.</div>
+</section>
+</main>
+
+<footer>ADIL QURAN · القرآن الكريم<br>Made with care</footer>
+
 <script>
-const audio=document.getElementById('audio');
-const files=document.getElementById('files');
-let songs=[],index=0,shuffle=false,repeat=false;
+/* =====================================================
+   YOUR PERSONAL MP3 PLAYLIST
+   Add your uploaded MP3 recordings here.
+   Example:
+   { title: "Surah Al-Fatihah Translation",
+     file: "translations/fatiha.mp3" }
+   ===================================================== */
+const MY_TRANSLATIONS = [
+  // Add your MP3 recordings here.
+];
 
-files.onchange=()=>{
-songs=Array.from(files.files);
-index=0;
-render();
-if(songs.length)loadSong(0);
-};
+/* Quran API configuration */
+const API = "https://api.alquran.cloud/v1";
+let surahs = [];
+let favourites = JSON.parse(localStorage.getItem("adilQuranFavourites") || "[]");
+let currentTrack = -1;
 
-function render(){
-document.getElementById('playlist').innerHTML='';
-songs.forEach((song,i)=>{
-let div=document.createElement('div');
-div.className='song';
-div.textContent=(i+1)+'. '+song.name;
-div.onclick=()=>loadSong(i);
-document.getElementById('playlist').appendChild(div);
+function showTab(id){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  const btn=document.querySelector('nav button[data-tab="'+id+'"]');
+  if(btn) btn.classList.add("active");
+  if(id==="favourites") renderFavourites();
+  if(id==="library") renderLibrary();
+}
+document.querySelectorAll("nav button").forEach(btn=>{
+  btn.addEventListener("click",()=>showTab(btn.dataset.tab));
 });
+
+async function getJSON(url){
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("Network error: "+response.status);
+  const json=await response.json();
+  if(json.code!==200) throw new Error(json.status || "API error");
+  return json.data;
 }
 
-function loadSong(i){
-index=i;
-audio.src=URL.createObjectURL(songs[index]);
-document.getElementById('songName').textContent=songs[index].name;
-audio.play();
-document.getElementById('play').textContent='⏸';
+async function init(){
+  try{
+    surahs=await getJSON(API+"/surah");
+    fillSurahMenus();
+    document.getElementById("readerStatus").textContent="114 Surahs loaded.";
+  }catch(error){
+    document.getElementById("readerStatus").textContent=
+      "Could not load Surahs. Check your internet connection and refresh.";
+  }
+  renderLibrary();
+}
+function fillSurahMenus(){
+  const reader=document.getElementById("surahSelect");
+  const recite=document.getElementById("reciteSelect");
+  reader.innerHTML="";
+  recite.innerHTML="";
+  surahs.forEach(s=>{
+    const label=s.number+". "+s.englishName+" — "+s.name;
+    reader.add(new Option(label,s.number));
+    recite.add(new Option(label,s.number));
+  });
 }
 
-function playPause(){
-if(!audio.src)return;
-if(audio.paused){audio.play();document.getElementById('play').textContent='⏸';}
-else{audio.pause();document.getElementById('play').textContent='▶';}
+async function loadSurah(){
+  const number=document.getElementById("surahSelect").value;
+  const box=document.getElementById("ayahContainer");
+  box.innerHTML='<p class="sub">Loading Quran text...</p>';
+  try{
+    const editions=await getJSON(
+      API+"/surah/"+number+"/editions/quran-uthmani,en.sahih,ur.jalandhry"
+    );
+    const arabic=editions[0], english=editions[1], urdu=editions[2];
+    box.innerHTML="<h2>"+arabic.englishName+" — "+arabic.name+"</h2>";
+    arabic.ayahs.forEach((a,i)=>{
+      const item=document.createElement("div");
+      item.className="ayah";
+      const no=document.createElement("div");
+      no.className="ayahNo";
+      no.textContent="Ayah "+a.numberInSurah;
+      const ar=document.createElement("div");
+      ar.className="arabicText";
+      ar.textContent=a.text;
+      const en=document.createElement("div");
+      en.className="translation";
+      en.textContent=english.ayahs[i].text;
+      const ur=document.createElement("div");
+      ur.className="translation";
+      ur.style.direction="rtl";
+      ur.style.textAlign="right";
+      ur.textContent=urdu.ayahs[i].text;
+      const fav=document.createElement("button");
+      fav.className="action";
+      fav.textContent="♡ Save Surah";
+      fav.onclick=()=>toggleFavourite(
+        "surah-"+number,
+        arabic.englishName+" (Surah "+number+")"
+      );
+      item.append(no,ar,en,ur,fav);
+      box.appendChild(item);
+    });
+    document.getElementById("readerStatus").textContent=
+      arabic.numberOfAyahs+" Ayahs";
+  }catch(error){
+    box.innerHTML='<p class="sub">Unable to load this Surah. Please try again.</p>';
+  }
 }
 
-function next(){
-if(!songs.length)return;
-index=shuffle?Math.floor(Math.random()*songs.length):(index+1)%songs.length;
-loadSong(index);
+async function playRecitation(){
+  const number=document.getElementById("reciteSelect").value;
+  if(!number) return;
+  const surah=surahs.find(s=>s.number==number);
+  const audio=document.getElementById("reciteAudio");
+  document.getElementById("reciteTitle").textContent=
+    surah ? surah.englishName+" — Mishary Alafasy" : "Quran Recitation";
+  audio.src="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+number+".mp3";
+  try{await audio.play();}catch(e){}
 }
 
-function previous(){
-if(!songs.length)return;
-index=(index-1+songs.length)%songs.length;
-loadSong(index);
+function renderLibrary(){
+  const list=document.getElementById("trackList");
+  document.getElementById("trackCount").textContent=
+    MY_TRANSLATIONS.length+" recordings";
+  list.innerHTML="";
+  if(MY_TRANSLATIONS.length===0){
+    list.className="empty";
+    list.textContent="Your library is ready. Add your MP3 filenames to the playlist in the code after uploading them to GitHub.";
+    return;
+  }
+  list.className="";
+  MY_TRANSLATIONS.forEach((track,index)=>{
+    const row=document.createElement("div");
+    row.className="row card";
+    const title=document.createElement("span");
+    title.textContent=track.title;
+    const play=document.createElement("button");
+    play.className="action primary";
+    play.textContent="▶ Play";
+    play.onclick=()=>playPersonalTrack(index);
+    row.append(title,play);
+    list.appendChild(row);
+  });
+}
+function playPersonalTrack(index){
+  const track=MY_TRANSLATIONS[index];
+  if(!track) return;
+  currentTrack=index;
+  const audio=document.getElementById("personalAudio");
+  document.getElementById("audioTitle").textContent=track.title;
+  audio.src=track.file;
+  audio.play().catch(()=>alert("Could not play this file. Check its filename and GitHub folder path."));
+}
+document.getElementById("personalAudio").addEventListener("ended",()=>{
+  if(currentTrack<MY_TRANSLATIONS.length-1) playPersonalTrack(currentTrack+1);
+});
+
+function toggleFavourite(id,label){
+  const exists=favourites.some(f=>f.id===id);
+  favourites=favourites.filter(f=>f.id!==id);
+  if(!exists) favourites.push({id,label});
+  localStorage.setItem("adilQuranFavourites",JSON.stringify(favourites));
+  renderFavourites();
+}
+function renderFavourites(){
+  const box=document.getElementById("favList");
+  box.innerHTML="";
+  if(favourites.length===0){
+    box.className="card empty";
+    box.textContent="No favourites saved yet.";
+    return;
+  }
+  box.className="card";
+  favourites.forEach(f=>{
+    const row=document.createElement("div");
+    row.className="row";
+    const name=document.createElement("span");
+    name.textContent="♥ "+f.label;
+    const remove=document.createElement("button");
+    remove.className="action";
+    remove.textContent="Remove";
+    remove.onclick=()=>toggleFavourite(f.id,f.label);
+    row.append(name,remove);
+    box.appendChild(row);
+  });
 }
 
-function toggleShuffle(){
-shuffle=!shuffle;
-document.getElementById('status').textContent='Shuffle: '+(shuffle?'ON':'OFF');
-}
-
-function toggleRepeat(){
-repeat=!repeat;
-document.getElementById('status').textContent='Repeat: '+(repeat?'ON':'OFF');
-}
-
-audio.ontimeupdate=()=>{
-if(audio.duration)
-document.getElementById('progress').value=audio.currentTime/audio.duration*100;
-};
-
-document.getElementById('progress').oninput=e=>{
-if(audio.duration)audio.currentTime=e.target.value/100*audio.duration;
-};
-
-audio.onended=()=>{
-if(repeat)loadSong(index);
-else next();
-};
+init();
 </script>
 </body>
 </html>
