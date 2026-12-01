@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Audio Player</title>
+
+<style>
+body {
+  background: #101321;
+  color: white;
+  font-family: Arial;
+  padding: 20px;
+}
+
+h1 {
+  color: #a99cff;
+}
+
+.box {
+  background: #242b40;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #7468ff;
+  color: white;
+  margin: 8px 0;
+}
+
+audio {
+  width: 100%;
+  margin-top: 20px;
+}
+
+#list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎧 My Audio Library</h1>
+<p>Welcome to your personal audio player.</p>
+
+<div class="box">
+
+<h3>Select your MP3 recordings</h3>
+
+<input type="file" id="files"
+accept="audio/*" multiple>
+
+<p id="status">No recordings selected.</p>
+
+<audio id="player" controls></audio>
+
+<div id="list"></div>
+
+</div>
+
+<script>
+
+const files = document.getElementById("files");
+const player = document.getElementById("player");
+const list = document.getElementById("list");
+const status = document.getElementById("status");
+
+let recordings = [];
+
+files.addEventListener("change", function() {
+
+  recordings = Array.from(files.files);
+
+  status.textContent =
+    recordings.length + " recordings loaded.";
+
+  list.innerHTML = "";
+
+  recordings.forEach((file, index) => {
+
+    const button = document.createElement("button");
+
+    button.textContent = "▶ " + file.name;
+
+    button.onclick = function() {
+
+      player.src = URL.createObjectURL(file);
+
+      player.play();
+
+    };
+
+    list.appendChild(button);
+
+  });
+
+});
+
+</script>
+
+</body>
+</html>
