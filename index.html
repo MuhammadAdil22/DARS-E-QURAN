@@ -1,111 +1,130 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Audio Player</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adil Music Player</title>
 <style>
-body {
-  background: #101321;
-  color: white;
-  font-family: Arial;
-  padding: 20px;
+*{box-sizing:border-box}
+body{
+margin:0;background:#101014;color:white;
+font-family:Arial,sans-serif;padding:25px;
 }
-
-h1 {
-  color: #a99cff;
+.player{
+max-width:420px;margin:30px auto;
+background:#1d1d25;padding:25px;
+border-radius:25px;text-align:center;
 }
-
-.box {
-  background: #242b40;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 20px;
+h1{color:#a78bfa}
+.art{
+height:220px;border-radius:20px;
+background:linear-gradient(135deg,#7c3aed,#ec4899);
+display:grid;place-items:center;font-size:75px;
+margin:25px 0;
 }
-
-button {
-  padding: 12px;
-  border: 0;
-  border-radius: 10px;
-  background: #7468ff;
-  color: white;
-  margin: 8px 0;
+button{
+border:0;border-radius:50px;padding:13px 20px;
+margin:6px;background:#8b5cf6;color:white;
+font-size:16px;
 }
-
-audio {
-  width: 100%;
-  margin-top: 20px;
-}
-
-#list button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
+input{width:100%;margin:15px 0}
+#playlist{text-align:left}
+.song{padding:12px;border-bottom:1px solid #444;cursor:pointer}
 </style>
 </head>
-
 <body>
-
-<h1>🎧 My Audio Library</h1>
-<p>Welcome to your personal audio player.</p>
-
-<div class="box">
-
-<h3>Select your MP3 recordings</h3>
-
-<input type="file" id="files"
-accept="audio/*" multiple>
-
-<p id="status">No recordings selected.</p>
-
-<audio id="player" controls></audio>
-
-<div id="list"></div>
-
+<div class="player">
+<h1>ADIL MUSIC</h1>
+<div class="art">♫</div>
+<h2 id="songName">Choose a song</h2>
+<p id="status">Your music player</p>
+<input type="file" id="files" accept="audio/*" multiple>
+<audio id="audio"></audio>
+<input type="range" id="progress" value="0" min="0" max="100">
+<div>
+<button onclick="previous()">⏮</button>
+<button onclick="playPause()" id="play">▶</button>
+<button onclick="next()">⏭</button>
 </div>
-
+<div>
+<button onclick="toggleShuffle()">Shuffle</button>
+<button onclick="toggleRepeat()">Repeat</button>
+</div>
+<h3>My Music</h3>
+<div id="playlist"></div>
+</div>
 <script>
+const audio=document.getElementById('audio');
+const files=document.getElementById('files');
+let songs=[],index=0,shuffle=false,repeat=false;
 
-const files = document.getElementById("files");
-const player = document.getElementById("player");
-const list = document.getElementById("list");
-const status = document.getElementById("status");
+files.onchange=()=>{
+songs=Array.from(files.files);
+index=0;
+render();
+if(songs.length)loadSong(0);
+};
 
-let recordings = [];
-
-files.addEventListener("change", function() {
-
-  recordings = Array.from(files.files);
-
-  status.textContent =
-    recordings.length + " recordings loaded.";
-
-  list.innerHTML = "";
-
-  recordings.forEach((file, index) => {
-
-    const button = document.createElement("button");
-
-    button.textContent = "▶ " + file.name;
-
-    button.onclick = function() {
-
-      player.src = URL.createObjectURL(file);
-
-      player.play();
-
-    };
-
-    list.appendChild(button);
-
-  });
-
+function render(){
+document.getElementById('playlist').innerHTML='';
+songs.forEach((song,i)=>{
+let div=document.createElement('div');
+div.className='song';
+div.textContent=(i+1)+'. '+song.name;
+div.onclick=()=>loadSong(i);
+document.getElementById('playlist').appendChild(div);
 });
+}
 
+function loadSong(i){
+index=i;
+audio.src=URL.createObjectURL(songs[index]);
+document.getElementById('songName').textContent=songs[index].name;
+audio.play();
+document.getElementById('play').textContent='⏸';
+}
+
+function playPause(){
+if(!audio.src)return;
+if(audio.paused){audio.play();document.getElementById('play').textContent='⏸';}
+else{audio.pause();document.getElementById('play').textContent='▶';}
+}
+
+function next(){
+if(!songs.length)return;
+index=shuffle?Math.floor(Math.random()*songs.length):(index+1)%songs.length;
+loadSong(index);
+}
+
+function previous(){
+if(!songs.length)return;
+index=(index-1+songs.length)%songs.length;
+loadSong(index);
+}
+
+function toggleShuffle(){
+shuffle=!shuffle;
+document.getElementById('status').textContent='Shuffle: '+(shuffle?'ON':'OFF');
+}
+
+function toggleRepeat(){
+repeat=!repeat;
+document.getElementById('status').textContent='Repeat: '+(repeat?'ON':'OFF');
+}
+
+audio.ontimeupdate=()=>{
+if(audio.duration)
+document.getElementById('progress').value=audio.currentTime/audio.duration*100;
+};
+
+document.getElementById('progress').oninput=e=>{
+if(audio.duration)audio.currentTime=e.target.value/100*audio.duration;
+};
+
+audio.onended=()=>{
+if(repeat)loadSong(index);
+else next();
+};
 </script>
-
 </body>
 </html>
